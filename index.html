@@ -1,0 +1,1265 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alpha Diary</title>
+<style>
+  /* --- Theme Definitions --- */
+  :root {
+    --primary-color: #3f51b5; /* Default: Indigo */
+    --primary-dark: #303f9f;
+    --primary-light: #c5cae9;
+    --accent-color: #448aff;
+    --text-color: #212121;
+    --secondary-text-color: #666;
+    --bg-color: #f5f7fa;
+    --surface-color: #ffffff;
+    --danger-color: #d32f2f;
+    --danger-dark: #b71c1c;
+    --border-radius: 12px;
+    --light-effect-shadow: 0 6px 18px var(--primary-light);
+    --body-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --content-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+body.theme-yellow {
+--primary-color: #FBC02D; --primary-dark: #F9A825; --primary-light: #FFF9C4;
+--accent-color: #FF6F00; --text-color: #4E342E; --bg-color: #FFFDE7;
+}
+
+body.theme-light-green {
+--primary-color: #7CB342; --primary-dark: #558B2F; --primary-light: #DCEDC8;
+--accent-color: #689F38; --text-color: #2E7D32; --bg-color: #F1F8E9;
+}
+
+body.theme-dark {
+--primary-color: #7E57C2; --primary-dark: #5E35B1; --primary-light: #311B92;
+--accent-color: #536DFE; --text-color: #E8EAF6; --secondary-text-color: #9FA8DA;
+--bg-color: #121212; --surface-color: #1E1E1E; --danger-color: #EF5350;
+--danger-dark: #D32F2F;
+}
+
+body.theme-forest {
+--primary-color: #2E7D32; --primary-dark: #1B5E20; --primary-light: #A5D6A7;
+--accent-color: #81C784; --text-color: #1B5E20; --bg-color: #E8F5E9;
+}
+body.theme-midnight {
+--primary-color: #3F51B5; --primary-dark: #C5CAE9; --primary-light: #1A237E;
+--accent-color: #536DFE; --text-color: #E8EAF6; --secondary-text-color: #9FA8DA;
+--bg-color: #0d1117; --surface-color: #161b22;
+}
+body.theme-paper {
+--primary-color: #6D4C41; --primary-dark: #3E2723; --primary-light: #D7CCC8;
+--accent-color: #A1887F; --text-color: #3E2723; --bg-color: #F5F5F0;
+--body-font: 'Georgia', serif; --content-font: 'Georgia', serif;
+}
+
+
+/* --- General Styles --- */
+body {
+font-family: var(--body-font);
+background: var(--bg-color); color: var(--text-color); margin: 0;
+padding: 20px 20px 100px 20px; display: flex; justify-content: center;
+transition: background-color 0.3s, color 0.3s;
+}
+#contentInput { font-family: var(--content-font); }
+
+.container { width: 100%; max-width: 700px; display: flex; flex-direction: column; }
+
+header {
+display: flex; justify-content: space-between; align-items: center;
+margin-bottom: 25px; padding: 0 5px; position: relative;
+}
+
+#headerBackBtn {
+    background: transparent; border: none; cursor: pointer; padding: 8px; margin-right: 10px;
+    display: none;
+}
+#headerBackBtn svg { width: 24px; height: 24px; color: var(--primary-dark); }
+
+
+h1 { color: var(--primary-dark); font-size: 1.8rem; margin: 0; text-align: left; flex-grow: 1; }
+
+#headerActions { display: flex; align-items: center; gap: 5px; }
+#searchBtn { background: transparent; border: none; cursor: pointer; padding: 8px; }
+#searchBtn svg { width: 22px; height: 22px; color: var(--primary-dark); }
+#searchInput {
+    width: 0; padding: 8px 0; font-size: 1rem; border: none;
+    border-bottom: 2px solid var(--primary-color);
+    background: transparent; color: var(--text-color);
+    transition: all 0.3s ease-in-out; outline: none;
+    display: none;
+}
+#searchInput.active { width: 150px; padding: 8px 5px; display: block; }
+
+#folderList, #entryList, #trashList {
+background: var(--surface-color); border-radius: var(--border-radius);
+box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 15px 20px;
+margin-bottom: 20px; min-height: 100px;
+}
+#folderList.edit-mode .item-title {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+}
+
+.item {
+display: flex; justify-content: space-between; align-items: center;
+padding: 12px; border-radius: 10px; margin-bottom: 10px;
+transition: all 0.25s ease-out;
+}
+.item.hidden { display: none; }
+.item:last-child { margin-bottom: 0; }
+.item:hover { box-shadow: var(--light-effect-shadow); transform: translateY(-3px); }
+.item-content { flex-grow: 1; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.item-title { font-weight: 600; font-size: 1.1rem; color: var(--primary-dark); }
+.item-date { font-size: 0.9rem; color: var(--secondary-text-color); white-space: nowrap; margin-left: 15px; }
+
+.item-checkbox {
+    margin-right: 15px;
+    transform: scale(1.2);
+    display: none;
+}
+#folderList.edit-mode .item-checkbox, #entryList.edit-mode .item-checkbox {
+    display: block;
+}
+
+
+.item-actions { display: flex; align-items: center; gap: 5px; margin-left: 10px; }
+.action-btn, .item-delete-btn {
+cursor: pointer; padding: 8px; border-radius: 50%; border: none; background: transparent;
+display: flex; align-items: center; justify-content: center; transition: background-color 0.2s;
+}
+.action-btn:hover { background-color: var(--primary-light); }
+.action-btn svg { width: 20px; height: 20px; color: var(--primary-dark); }
+
+.item-delete-btn { display: none; }
+#folderList.edit-mode .item-delete-btn { display: flex; }
+.item-delete-btn svg { width: 20px; height: 20px; color: var(--danger-color); }
+.item-delete-btn:hover { background-color: var(--danger-color); }
+.item-delete-btn:hover svg { color: white; }
+
+.trash-item-actions button {
+    background: transparent; border: 1px solid var(--primary-light); cursor: pointer;
+    padding: 8px; border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; transition: all 0.2s;
+}
+.trash-item-actions button:hover { background-color: var(--primary-color); }
+.trash-item-actions button svg { width: 20px; height: 20px; color: var(--primary-dark); }
+.trash-item-actions button:hover svg { color: white; }
+
+
+#editor {
+width: 100%; background: var(--surface-color); border-radius: var(--border-radius);
+box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 25px; display: none;
+flex-direction: column; box-sizing: border-box;
+}
+#editorFolderName {
+    color: var(--primary-dark); font-size: 1.3rem; font-weight: 600;
+    margin: 0 0 20px 0; padding-bottom: 10px; border-bottom: 1px solid var(--primary-light);
+}
+#editor label { font-weight: 600; margin-bottom: 8px; color: var(--primary-dark); }
+#titleInput, #contentInput {
+width: 100%; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px;
+padding: 12px; margin-bottom: 20px; box-sizing: border-box;
+transition: border-color 0.2s, box-shadow 0.2s;
+background-color: var(--surface-color); color: var(--text-color);
+}
+#titleInput:focus, #contentInput:focus {
+border-color: var(--primary-color); box-shadow: 0 0 0 3px var(--primary-light); outline: none;
+}
+#contentInput { min-height: 250px; resize: vertical; }
+
+#editorToolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+#editorToolbar button {
+background: transparent; border: 1px solid var(--primary-light); cursor: pointer;
+padding: 8px; border-radius: 8px; display: flex; align-items: center;
+justify-content: center; transition: all 0.2s;
+}
+#editorToolbar button:hover { background-color: var(--primary-color); }
+#editorToolbar button svg { width: 20px; height: 20px; color: var(--primary-dark); }
+#editorToolbar button:hover svg { color: white; }
+
+.menu-section {
+display: flex; flex-direction: column; gap: 8px;
+padding: 8px 0; border-bottom: 1px solid var(--primary-light);
+width: 100%; max-width: 400px;
+}
+.menu-section:last-child { border-bottom: none; }
+.menu-section-title {
+font-weight: 600; font-size: 0.8rem; color: var(--secondary-text-color);
+text-transform: uppercase; padding: 0 8px; text-align: center; margin-bottom: 10px;
+}
+.menu-section button, .menu-section a {
+width: 100%; flex-grow: 0; padding: 10px 15px; font-size: 0.95rem;
+justify-content: center; text-align: center; box-sizing: border-box; border: none;
+color: white; border-radius: 8px; transition: all 0.2s ease-out;
+background-color: var(--primary-color); text-decoration: none;
+}
+.menu-section button:hover:not(:disabled), .menu-section a:hover {
+transform: translateY(-2px); box-shadow: var(--light-effect-shadow);
+}
+.menu-section button.delete-btn { background-color: var(--danger-color); }
+.menu-section button.delete-btn:hover { background-color: var(--danger-dark); }
+.menu-section button.secondary-btn { background-color: #78909c; }
+.menu-section button.secondary-btn:hover { background-color: #546e7a; }
+
+.theme-lang-buttons {
+display: flex; flex-wrap: wrap; gap: 8px; padding: 0 5px; justify-content: center;
+}
+.theme-lang-buttons button { flex-grow: 1; padding: 8px; font-size: 0.9rem; min-width: 60px; }
+
+#accountInfo { padding: 5px 8px; font-size: 0.9rem; color: var(--secondary-text-color); text-align: center; }
+#verificationStatus.verified { color: #4caf50; font-weight: bold; }
+#verificationStatus.not-verified { color: #f44336; font-weight: bold; }
+
+/* --- Bottom Menu Styles --- */
+#bottomNav, #editorNav {
+position: fixed; bottom: 0; left: 0; width: 100%;
+display: flex; justify-content: space-around; align-items: center;
+padding: 10px 0; box-sizing: border-box; z-index: 1000;
+background-color: var(--surface-color);
+box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+}
+
+.nav-btn, #fab {
+cursor: pointer; border: none; background: transparent;
+display: flex; flex-direction: column; align-items: center;
+color: var(--secondary-text-color); transition: all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active { color: var(--primary-color); transform: scale(1.1); }
+.nav-btn svg { width: 24px; height: 24px; margin-bottom: 2px; }
+.nav-btn span { font-size: 0.75rem; font-weight: 500; }
+
+#fab {
+width: 56px; height: 56px; border-radius: 50%;
+background-color: var(--accent-color); color: white;
+box-shadow: 0 4px 12px rgba(0,0,0,0.15); justify-content: center;
+transform: translateY(-20px);
+}
+#fab:hover { transform: translateY(-22px) scale(1.05); box-shadow: var(--light-effect-shadow); }
+#fab svg { width: 28px; height: 28px; margin: 0; }
+
+#editorNav { justify-content: space-between; padding: 15px 25px; }
+#editorNav button {
+height: 50px; border-radius: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: all 0.25s ease-out; border: none;
+font-size: 1rem; font-weight: 500; padding: 0 25px; color: white;
+}
+#editorNav button:hover { transform: scale(1.05) translateY(-2px); box-shadow: var(--light-effect-shadow); }
+#bottomBackBtn { background-color: var(--secondary-text-color); }
+#bottomSaveBtn { background-color: var(--primary-color); }
+
+/* --- Full Screen Menu --- */
+#fullMenu {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background-color: var(--bg-color); z-index: 2000;
+display: none; flex-direction: column; align-items: center;
+padding: 20px; box-sizing: border-box; overflow-y: auto; gap: 15px;
+}
+#fullMenu.visible { display: flex; }
+#fullMenu h2 { color: var(--primary-dark); margin-top: 40px; }
+#fullMenu #closeMenuBtn {
+position: absolute; top: 20px; right: 20px;
+background: transparent; border: none; cursor: pointer;
+}
+#fullMenu #closeMenuBtn svg { width: 30px; height: 30px; color: var(--primary-dark); }
+
+.placeholder { text-align: center; padding: 40px 20px; color: var(--secondary-text-color); font-size: 1rem; }
+.empty-state-container { text-align: center; padding: 50px 20px; }
+.empty-state-container p { color: var(--secondary-text-color); font-size: 1.1rem; margin-bottom: 25px; }
+.empty-state-button {
+background-color: var(--primary-color); color: white; border: none;
+padding: 15px 30px; font-size: 1.1rem; font-weight: 600;
+border-radius: var(--border-radius); cursor: pointer; transition: all 0.25s ease-out;
+}
+.empty-state-button:hover { transform: translateY(-3px); box-shadow: var(--light-effect-shadow); }
+
+/* Login Form Styles */
+#loginContainer { text-align: center; margin-top: 50px; }
+#loginForm { display: flex; flex-direction: column; gap: 15px; max-width: 350px; margin: 20px auto; }
+.login-input {
+font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; padding: 12px;
+font-family: inherit; box-sizing: border-box; background-color: var(--surface-color);
+color: var(--text-color);
+}
+.login-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px var(--primary-light); outline: none; }
+#loginButtons { display: flex; gap: 10px; }
+#loginButtons button {
+flex-grow: 1; padding: 12px 20px; font-size: 1rem; font-weight: 600; border: none;
+border-radius: var(--border-radius); cursor: pointer; transition: all 0.25s ease-out;
+}
+#signInBtn { background-color: var(--primary-color); color: white; }
+#signUpBtn { background-color: var(--accent-color); color: white; }
+#signInBtn:hover, #signUpBtn:hover { transform: translateY(-3px); box-shadow: var(--light-effect-shadow); }
+#forgotPasswordLink {
+margin-top: 15px; color: var(--accent-color); cursor: pointer; font-size: 0.9rem;
+}
+#splashScreen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: #F5F5F0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Georgia', serif;
+    color: #3E2723;
+    cursor: pointer;
+    transition: opacity 0.5s ease-out;
+}
+#splashScreen h1 {
+    font-size: 3rem;
+    color: #6D4C41;
+}
+#splashScreen p {
+    font-size: 1.2rem;
+    margin-top: 10px;
+}
+/* --- Tutorial Styles --- */
+#tutorialOverlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 3000;
+    display: none; justify-content: center; align-items: center;
+    backdrop-filter: blur(5px);
+}
+#tutorialContent {
+    background-color: var(--surface-color); color: var(--text-color);
+    padding: 25px; border-radius: var(--border-radius);
+    width: 90%; max-width: 500px;
+    max-height: 80vh; overflow-y: auto;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    position: relative;
+}
+#closeTutorialBtn {
+    position: absolute; top: 10px; right: 10px;
+    background: transparent; border: none; font-size: 1.8rem;
+    cursor: pointer; color: var(--secondary-text-color);
+    line-height: 1;
+}
+#tutorialText h3 {
+    color: var(--primary-dark);
+    margin-top: 20px;
+    border-bottom: 1px solid var(--primary-light);
+    padding-bottom: 5px;
+}
+#tutorialText p {
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="splashScreen">
+    <h1>Alpha Diary</h1>
+    <p>Your Parsonal Diary</p>
+    <p style="margin-top: 50px; font-size: 0.9rem;">প্রবেশ করতে ক্লিক করুন</p>
+</div>
+
+<div class="container" id="appContainer" style="display: none;">
+    <header>
+        <button id="headerBackBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+            </svg>
+        </button>
+        <h1 data-lang-key="title">Alpha Diary</h1>
+        <div id="headerActions">
+            <input type="text" id="searchInput" list="search-suggestions" data-lang-key-placeholder="searchPlaceholder" placeholder="Search..." />
+            <datalist id="search-suggestions"></datalist>
+            <button id="searchBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+<div id="folderList"></div>
+<div id="entryList" style="display:none;"></div>
+<div id="trashList" style="display:none;"></div>
+
+
+<section id="editor" style="display:none;">
+  <h2 id="editorFolderName"></h2>
+  <label for="titleInput" data-lang-key="entryTitleLabel">Title</label>
+  <input type="text" id="titleInput" data-lang-key-placeholder="entryTitlePlaceholder" placeholder="Enter title here..." />
+  <label for="contentInput" data-lang-key="entryContentLabel">Content</label>
+  <div id="editorToolbar">
+      <button id="undoBtn" title="Undo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466z"/></svg>
+      </button>
+      <button id="redoBtn" title="Redo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966a.25.25 0 0 1 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg>
+      </button>
+  </div>
+  <textarea id="contentInput" data-lang-key-placeholder="entryContentPlaceholder" placeholder="Write your diary entry here..."></textarea>
+</section>
+</div>
+
+<div id="loginContainer" style="display: none;">
+    <h1 data-lang-key="title">Alpha Diary</h1>
+    <p data-lang-key="loginPrompt">Please sign in to continue</p>
+    <div id="loginForm">
+        <input type="email" id="emailInput" class="login-input" placeholder="Email" data-lang-key-placeholder="emailPlaceholder">
+        <input type="password" id="passwordInput" class="login-input" placeholder="Password" data-lang-key-placeholder="passwordPlaceholder">
+        <div id="loginButtons">
+            <button id="signInBtn" data-lang-key="signIn">Sign In</button>
+            <button id="signUpBtn" data-lang-key="signUp">Sign Up</button>
+        </div>
+        <a id="forgotPasswordLink" data-lang-key="forgotPassword">Forgot Password?</a>
+    </div>
+</div>
+
+<div id="fullMenu">
+    <button id="closeMenuBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+    </button>
+    <h2 data-lang-key="menu">Menu</h2>
+
+    <div class="menu-section" id="actionsMenuSection">
+        <span class="menu-section-title" data-lang-key="actions">Actions</span>
+        <button id="menuEditBtn" data-lang-key="edit">Edit</button>
+        <button id="bulkDeleteBtn" class="delete-btn" style="display:none;" data-lang-key="bulkDelete">Delete Selected</button>
+        <button id="menuDoneEditingBtn" style="display:none;" data-lang-key="done">Done</button>
+        <button id="trashBtn" class="secondary-btn" data-lang-key="trash">Trash</button>
+    </div>
+
+    <div class="menu-section" id="accountMenuSection">
+        <span class="menu-section-title" data-lang-key="account">Account</span>
+        <div id="accountInfo">
+            <span id="userEmail"></span>
+            (<span id="verificationStatus"></span>)
+        </div>
+        <button id="verifyEmailBtn" data-lang-key="sendVerification">Send Verification Email</button>
+        <button id="changePasswordBtn" data-lang-key="changePassword">Change Password</button>
+        <button id="changeEmailBtn" data-lang-key="changeEmail">Change Email</button>
+    </div>
+
+    <div class="menu-section">
+        <span class="menu-section-title" data-lang-key="theme">Theme</span>
+        <div class="theme-lang-buttons">
+            <button id="theme-default">Default</button>
+            <button id="theme-yellow">Yellow</button>
+            <button id="theme-light-green">Green</button>
+            <button id="theme-dark">Dark</button>
+            <button id="theme-forest">Forest</button>
+            <button id="theme-midnight">Midnight</button>
+            <button id="theme-paper">Paper</button>
+        </div>
+    </div>
+    
+    <div class="menu-section">
+        <span class="menu-section-title" data-lang-key="data">Data</span>
+        <button id="exportDataBtn" class="secondary-btn" data-lang-key="exportData">Download All Data</button>
+    </div>
+
+    <div class="menu-section">
+        <span class="menu-section-title" data-lang-key="language">Language</span>
+        <div class="theme-lang-buttons">
+            <button id="lang-bn">Bangla</button>
+            <button id="lang-en">English</button>
+        </div>
+    </div>
+
+    <div class="menu-section">
+         <button id="tutorialBtn" class="secondary-btn" data-lang-key="tutorial">Tutorial</button>
+         <button id="feedbackBtn" class="secondary-btn" data-lang-key="feedback">Send Feedback</button>
+         <a href="https://shahiimran.github.io/bio/" target="_blank" class="secondary-btn" data-lang-key="about">About Us</a>
+         <button id="logoutBtn" class="delete-btn" data-lang-key="logout">Logout</button>
+    </div>
+</div>
+
+<div id="bottomNav" style="display: none;">
+    <button class="nav-btn active" id="homeBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L8.354 1.146zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z"/></svg>
+        <span data-lang-key="home">Home</span>
+    </button>
+    <div id="fab">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
+    </div>
+    <button class="nav-btn" id="menuBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-3z"/></svg>
+        <span data-lang-key="menu">Menu</span>
+    </button>
+</div>
+
+<div id="editorNav" style="display: none;">
+    <button id="bottomBackBtn" data-lang-key="back">Back</button>
+    <button id="bottomSaveBtn" data-lang-key="save">Save</button>
+</div>
+
+<div id="tutorialOverlay">
+    <div id="tutorialContent">
+        <button id="closeTutorialBtn">&times;</button>
+        <h2 data-lang-key="tutorialTitle"></h2>
+        <div id="tutorialText"></div>
+    </div>
+</div>
+
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+/***************************************************************************************************
+ * Firebase Setup Instructions
+ * 1.  Authentication: In Firebase Console -> Authentication -> Sign-in method -> Enable Email/Password.
+ * 2.  Firestore Security Rules: In Firebase Console -> Firestore Database -> Rules, paste the following rules:
+ *     rules_version = '2';
+ *     service cloud.firestore {
+ *       match /databases/{database}/documents {
+ *         match /users/{userId}/{document=**} {
+ *           allow read, write, delete: if request.auth.uid == userId;
+ *         }
+ *         match /notifications/{notificationId} {
+ *           allow read: if true;
+ *           allow write: if false;
+ *         }
+ *       }
+ *     }
+ ***************************************************************************************************/
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAaYEH7i1wgFPiM_W-ZBu2L7Fh2xc8jmVo",
+    authDomain: "all-app-59f48.firebaseapp.com",
+    projectId: "all-app-59f48",
+    storageBucket: "all-app-59f48.firebasestorage.app",
+    messagingSenderId: "699863766975",
+    appId: "1:699863766975:web:6008767e0ee5382fcff30a"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // --- UI Elements ---
+  const splashScreen = document.getElementById('splashScreen');
+  const appContainer = document.getElementById('appContainer');
+  const loginContainer = document.getElementById('loginContainer');
+  const emailInput = document.getElementById('emailInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const signInBtn = document.getElementById('signInBtn');
+  const signUpBtn = document.getElementById('signUpBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+  const folderList = document.getElementById('folderList');
+  const entryList = document.getElementById('entryList');
+  const trashList = document.getElementById('trashList');
+  const editor = document.getElementById('editor');
+  const editorFolderName = document.getElementById('editorFolderName');
+  const titleInput = document.getElementById('titleInput');
+  const contentInput = document.getElementById('contentInput');
+  const bottomNav = document.getElementById('bottomNav');
+  const editorNav = document.getElementById('editorNav');
+  const fab = document.getElementById('fab');
+  const bottomBackBtn = document.getElementById('bottomBackBtn');
+  const bottomSaveBtn = document.getElementById('bottomSaveBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const headerBackBtn = document.getElementById('headerBackBtn');
+  const searchBtn = document.getElementById('searchBtn');
+  const searchInput = document.getElementById('searchInput');
+  const searchSuggestions = document.getElementById('search-suggestions');
+  
+  // Menu Elements
+  const fullMenu = document.getElementById('fullMenu');
+  const closeMenuBtn = document.getElementById('closeMenuBtn');
+  const homeBtn = document.getElementById('homeBtn');
+  const menuBtn = document.getElementById('menuBtn');
+  const trashBtn = document.getElementById('trashBtn');
+  const menuEditBtn = document.getElementById('menuEditBtn');
+  const menuDoneEditingBtn = document.getElementById('menuDoneEditingBtn');
+  const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+  const feedbackBtn = document.getElementById('feedbackBtn');
+  const exportDataBtn = document.getElementById('exportDataBtn');
+  const tutorialBtn = document.getElementById('tutorialBtn');
+
+  // Tutorial Elements
+  const tutorialOverlay = document.getElementById('tutorialOverlay');
+  const closeTutorialBtn = document.getElementById('closeTutorialBtn');
+  const tutorialTitle = tutorialOverlay.querySelector('[data-lang-key="tutorialTitle"]');
+  const tutorialText = document.getElementById('tutorialText');
+
+  // Account Menu Elements
+  const userEmail = document.getElementById('userEmail');
+  const verificationStatus = document.getElementById('verificationStatus');
+  const verifyEmailBtn = document.getElementById('verifyEmailBtn');
+  const changePasswordBtn = document.getElementById('changePasswordBtn');
+  const changeEmailBtn = document.getElementById('changeEmailBtn');
+
+  // App State
+  let currentFolderId = null;
+  let editingEntryId = null;
+  let existingFolders = new Set();
+  let currentView = '';
+  let currentUser = null;
+  let foldersListener = null;
+  let entriesListener = null;
+
+  const translations = {
+      bn: {
+          title: "আলফা ডায়েরি", back: "ফিরুন", entryTitleLabel: "শিরোনাম", entryTitlePlaceholder: "এখানে শিরোনাম লিখুন...",
+          entryContentLabel: "লেখা", entryContentPlaceholder: "এখানে আপনার ডায়েরির লেখা লিখুন...", save: "সেভ",
+          delete: "ডিলিট", cancel: "বাতিল", language: "ভাষা", theme: "থিম", about: "আমাদের সম্পর্কে",
+          edit: "এডিট", editFolders: "ফোল্ডার এডিট", editNotes: "নোট এডিট", done: "সম্পন্ন", loadingFolders: "ফোল্ডার লোড হচ্ছে...",
+          noFolders: "এখনও কোনো ফোল্ডার তৈরি হয়নি।", noEntries: "এই ফোল্ডারে কোনো এন্ট্রি নেই। একটি তৈরি করুন!",
+          writeHere: "এখানে লিখুন", newFolderPrompt: "নতুন ফোল্ডারের নাম দিন:", renameFolderPrompt: "ফোল্ডারের নতুন নাম দিন:",
+          folderExistsError: "এই নামের ফোল্ডার ইতিমধ্যেই আছে।", noTitle: "শিরোনাম নেই", saveError: "সেভ করতে সমস্যা: ",
+          deleteError: "ডিলিট করতে সমস্যা: ", deleteFolderConfirm: "আপনি কি নিশ্চিত এই ফোল্ডারটি এবং এর ভিতরের সব নোট ডিলিট করতে চান? এটি ফেরত আনা যাবে না।",
+          deleteFolderError: "ফোল্ডার ডিলিট করতে সমস্যা: ", loginPrompt: "চালিয়ে যেতে সাইন ইন করুন", logout: "লগ আউট",
+          signIn: "সাইন ইন", signUp: "সাইন আপ", emailPlaceholder: "ইমেল", passwordPlaceholder: "পাসওয়ার্ড",
+          forgotPassword: "পাসওয়ার্ড ভুলে গেছেন?", account: "অ্যাকাউন্ট", sendVerification: "ভেরিফিকেশন ইমেল পাঠান",
+          changePassword: "পাসওয়ার্ড পরিবর্তন", changeEmail: "ইমেল পরিবর্তন", verified: "ভেরিফাইড", notVerified: "ভেরিফাইড নয়",
+          forgotPasswordPrompt: "আপনার ইমেল ঠিকানা লিখুন:", resetEmailSent: "পাসওয়ার্ড রিসেট ইমেল পাঠানো হয়েছে।",
+          verificationSent: "ভেরিফিকেশন ইমেল পাঠানো হয়েছে।", newPasswordPrompt: "নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর):",
+          passwordChanged: "পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।", newEmailPrompt: "নতুন ইমেল ঠিকানা লিখুন:",
+          currentPasswordPrompt: "আপনার বর্তমান পাসওয়ার্ড দিন:", emailChanged: "ইমেল সফলভাবে পরিবর্তন করা হয়েছে। দয়া করে নতুন ইমেলটি ভেরিফাই করুন।",
+          spamBoxReminder: "আপনার স্প্যাম/জাঙ্ক বক্স চেক করতে ভুলবেন না।", doubleClickToEdit: "সম্পাদনা করতে ডাবল-ক্লিক করুন...",
+          home: "হোম", menu: "মেনু", trash: "ট্র্যাশ", restore: "পুনরুদ্ধার", deletePermanently: "স্থায়ীভাবে মুছুন",
+          noTrashedEntries: "ট্র্যাশে কোনো নোট নেই।", loadingTrash: "ট্র্যাশ লোড হচ্ছে...", saved: "সেভ হয়েছে!",
+          trashConfirm: "আপনি কি নিশ্চিতভাবে এই নোটটি ট্র্যাশে পাঠাতে চান?",
+          deletePermanentConfirm: "আপনি কি নিশ্চিত যে এই নোটটি স্থায়ীভাবে মুছতে চান? এটি ফেরত আনা যাবে না।",
+          restoreConfirm: "আপনি কি এই নোটটি পুনরুদ্ধার করতে চান?", actions: "করণীয়", searchPlaceholder: "অনুসন্ধান...",
+          feedback: "মতামত পাঠান", feedbackNamePrompt: "আপনার নাম লিখুন:", feedbackMessagePrompt: "আপনার বার্তা লিখুন:",
+          feedbackSuccess: "আপনার মতামত পাঠানো হয়েছে। ধন্যবাদ!", feedbackError: "মতামত পাঠাতে সমস্যা হয়েছে।",
+          notificationTitle: "বিজ্ঞপ্তি", bulkDelete: "নির্বাচিতগুলো মুছুন", data: "ডেটা", exportData: "সব ডেটা ডাউনলোড করুন",
+          tutorial: "টিউটোরিয়াল", tutorialTitle: "কিভাবে ব্যবহার করবেন",
+          tutorialHTML: `<h3>১. ফোল্ডার তৈরি করা</h3><p>হোম স্ক্রীন থেকে, নিচের মাঝখানে থাকা '+' বোতামটি চাপুন। একটি নতুন ফোল্ডারের নাম দিন এবং এন্টার চাপুন। আপনার ফোল্ডার তৈরি হয়ে যাবে।</p><h3>২. নোট লেখা</h3><p>যেকোনো ফোল্ডারের উপর ক্লিক করে তার ভিতরে প্রবেশ করুন। এখানে '+' বোতাম চেপে একটি নতুন নোট লেখা শুরু করতে পারেন। শিরোনাম এবং বিষয়বস্তু লিখুন এবং সম্পাদনা করতে যেকোনো লেখার উপর ডাবল-ক্লিক করুন। 'সেভ' বোতাম চেপে সেভ করুন।</p><h3>৩. ফোল্ডার ও নোট এডিট/ডিলিট করা</h3><p>মেনু থেকে 'এডিট' বোতাম চাপুন। এখন আপনি ফোল্ডারের নাম পরিবর্তন করতে পারবেন (ফোল্ডারের নামের উপর ক্লিক করে) অথবা একাধিক আইটেম নির্বাচন করে 'ডিলিট' বোতামের মাধ্যমে ট্র্যাশে পাঠাতে পারবেন। কাজ শেষ হলে 'সম্পন্ন' বোতাম চাপুন।</p><h3>৪. ট্র্যাশ</h3><p>মেনু থেকে 'ট্র্যাশ' অপশনে গেলে আপনার ডিলিট করা নোটগুলো দেখতে পারবেন। এখান থেকে নোটগুলো স্থায়ীভাবে ডিলিট করা বা পুনরুদ্ধার করা যাবে।</p><h3>৫. সার্চ</h3><p>হেডারে থাকা সার্চ আইকনে ক্লিক করে আপনার যেকোনো নোট খুঁজে বের করুন। দুই বা ততোধিক অক্ষর টাইপ করলে সার্চ শুরু হবে।</p>`
+      },
+      en: {
+          title: "Alpha Diary", back: "Back", entryTitleLabel: "Title", entryTitlePlaceholder: "Enter title here...",
+          entryContentLabel: "Content", entryContentPlaceholder: "Write your diary entry here...", save: "Save",
+          delete: "Delete", cancel: "Cancel", language: "Language", theme: "Theme", about: "About Us",
+          edit: "Edit", editFolders: "Edit Folders", editNotes: "Edit Notes", done: "Done", loadingFolders: "Loading folders...", noFolders: "No folders yet.",
+          noEntries: "No entries yet. Create one!", writeHere: "Write Here", newFolderPrompt: "Enter new folder name:", renameFolderPrompt: "Enter new folder name:",
+          folderExistsError: "A folder with this name already exists.", noTitle: "No Title", saveError: "Error saving: ",
+          deleteError: "Error deleting: ", deleteFolderConfirm: "Are you sure you want to delete this folder and all entries inside it? This cannot be undone.",
+          deleteFolderError: "Error deleting folder: ", loginPrompt: "Please sign in to continue", logout: "Logout",
+          signIn: "Sign In", signUp: "Sign Up", emailPlaceholder: "Email", passwordPlaceholder: "Password",
+          forgotPassword: "Forgot Password?", account: "Account", sendVerification: "Send Verification Email",
+          changePassword: "Change Password", changeEmail: "Change Email", verified: "Verified", notVerified: "Not Verified",
+          forgotPasswordPrompt: "Enter your email address:", resetEmailSent: "Password reset email sent.",
+          verificationSent: "Verification email sent.", newPasswordPrompt: "Enter new password (at least 6 characters):",
+          passwordChanged: "Password changed successfully.", newEmailPrompt: "Enter your new email address:",
+          currentPasswordPrompt: "Enter your current password:", emailChanged: "Email changed successfully. Please verify your new email.",
+          spamBoxReminder: "Please check your spam/junk folder.", doubleClickToEdit: "Double-click to edit...",
+          home: "Home", menu: "Menu", trash: "Trash", restore: "Restore", deletePermanently: "Delete Forever",
+          noTrashedEntries: "No notes in Trash.", loadingTrash: "Loading Trash...", saved: "Saved!",
+          trashConfirm: "Are you sure you want to move this note to the trash?",
+          deletePermanentConfirm: "Are you sure you want to permanently delete this note? This cannot be undone.",
+          restoreConfirm: "Are you sure you want to restore this note?", actions: "Actions", searchPlaceholder: "Search...",
+          feedback: "Send Feedback", feedbackNamePrompt: "Enter your name:", feedbackMessagePrompt: "Enter your message:",
+          feedbackSuccess: "Your feedback has been sent. Thank you!", feedbackError: "Failed to send feedback.",
+          notificationTitle: "Notification", bulkDelete: "Delete Selected", data: "Data", exportData: "Download All Data",
+          tutorial: "Tutorial", tutorialTitle: "How to Use",
+          tutorialHTML: `<h3>1. Creating Folders</h3><p>From the home screen, press the '+' button in the bottom center. Enter a name for your new folder and press enter. Your folder is now created.</p><h3>2. Writing Notes</h3><p>Click on any folder to enter it. Press the '+' button again to start a new note. Add a title and content. Double-click on the text to enable editing. Press the 'Save' button to save your work.</p><h3>3. Editing/Deleting Folders & Notes</h3><p>From the menu, press the 'Edit' button. You can now rename a folder (by clicking on its name) or select multiple items to move them to the trash with the 'Delete' button. Press 'Done' when you are finished.</p><h3>4. Using the Trash</h3><p>Access the 'Trash' from the menu to see your deleted notes. From here, you can restore them or delete them permanently.</p><h3>5. Searching</h3><p>Click the search icon in the header to find any note or folder. Searching begins after you type two or more characters.</p>`
+      }
+  };
+
+  function setLanguage(lang) {
+    document.documentElement.lang = lang;
+    localStorage.setItem('alphaDiaryLang', lang);
+    document.querySelectorAll('[data-lang-key]').forEach(el => {
+        const key = el.getAttribute('data-lang-key');
+        if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+    });
+    document.querySelectorAll('[data-lang-key-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-lang-key-placeholder');
+        if (translations[lang] && translations[lang][key]) el.placeholder = translations[lang][key];
+    });
+    // Update tutorial content on language change
+    if (translations[lang]) {
+        tutorialTitle.textContent = translations[lang].tutorialTitle;
+        tutorialText.innerHTML = translations[lang].tutorialHTML;
+    }
+  }
+
+  function setTheme(theme) {
+      document.body.className = theme ? `theme-${theme}` : '';
+      localStorage.setItem('alphaDiaryTheme', theme);
+  }
+  
+  function toggleFullMenu(show) { 
+      fullMenu.classList.toggle('visible', show); 
+      if(show) updateActionButtonsVisibility();
+  }
+
+  function showView(view) {
+      currentView = view;
+      ['folderList', 'entryList', 'editor', 'trashList'].forEach(v => {
+        document.getElementById(v).style.display = 'none';
+      });
+      
+      bottomNav.style.display = 'none';
+      editorNav.style.display = 'none';
+      headerBackBtn.style.display = 'none';
+      searchInput.classList.remove('active');
+      
+      folderList.classList.remove('edit-mode');
+      entryList.classList.remove('edit-mode');
+      
+      if (view === 'folders') {
+          bottomNav.style.display = 'flex';
+          folderList.style.display = 'block';
+          if (entriesListener) { entriesListener(); entriesListener = null; }
+      } else if (view === 'entries' || view === 'trash') {
+          bottomNav.style.display = 'flex';
+          headerBackBtn.style.display = 'block';
+          const elementIdToShow = (view === 'entries') ? 'entryList' : 'trashList';
+          document.getElementById(elementIdToShow).style.display = 'block';
+      } else if (view === 'editor') {
+          editor.style.display = 'flex';
+          editorNav.style.display = 'flex';
+          bottomSaveBtn.style.display = 'none';
+      }
+      updateActionButtonsVisibility();
+  }
+  
+  function createFolderItemDOM(folderName, date) {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <input type="checkbox" class="item-checkbox" data-id="${escapeHtml(folderName)}">
+      <div class="item-content">
+        <div class="item-title">${escapeHtml(folderName)}</div>
+        <div class="item-date">${date.toLocaleDateString(document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</div>
+      </div>
+      <div class="item-actions">
+        <button class="item-delete-btn" title="Delete folder"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg></button>
+      </div>`;
+    
+    // *** MODIFICATION: In edit mode, clicking the content area allows renaming. Otherwise, it opens the folder. ***
+    div.querySelector('.item-content').onclick = () => {
+        if (folderList.classList.contains('edit-mode')) {
+            renameFolder(folderName);
+        } else {
+            loadEntries(folderName);
+        }
+    };
+    div.querySelector('.item-delete-btn').onclick = (e) => { e.stopPropagation(); deleteFolder(folderName); };
+    return div;
+  }
+
+  function loadFolders() {
+    if (!currentUser) return;
+    showView('folders');
+    folderList.innerHTML = `<p class="placeholder">${translations[document.documentElement.lang].loadingFolders}</p>`;
+    currentFolderId = null; 
+    editingEntryId = null;
+
+    if (foldersListener) foldersListener();
+
+    foldersListener = db.collection('users').doc(currentUser.uid).collection('diaryEntries').orderBy('timestamp', 'desc')
+      .onSnapshot(snapshot => {
+        existingFolders.clear();
+        const folders = {};
+        snapshot.docs.forEach(doc => {
+            const data = doc.data();
+            if(data.status === 'trashed') return;
+            const folder = data.folder?.trim();
+            if (!folder) return;
+            existingFolders.add(folder);
+            if (!folders[folder]) folders[folder] = data.timestamp ? data.timestamp.toDate() : new Date();
+        });
+        folderList.innerHTML = '';
+        if (existingFolders.size === 0) {
+            folderList.innerHTML = `<div class="empty-state-container"><p>${translations[document.documentElement.lang].noFolders}</p></div>`;
+        } else {
+            Object.entries(folders).sort((a, b) => b[1] - a[1]).forEach(([name, date]) => folderList.appendChild(createFolderItemDOM(name, date)));
+        }
+        updateActionButtonsVisibility();
+      }, e => {
+        console.error("Error loading folders:", e);
+        folderList.innerHTML = `<div class="empty-state-container"><p>${e.message}</p></div>`;
+      });
+  }
+  
+  function renderEmptyEntryList() {
+      const lang = document.documentElement.lang;
+      entryList.innerHTML = `<div class="empty-state-container">
+              <p>${translations[lang].noEntries}</p>
+              <button class="empty-state-button" id="emptyStateNewEntryBtn">${translations[lang].writeHere}</button>
+          </div>`;
+      document.getElementById('emptyStateNewEntryBtn').onclick = () => openEditor();
+  }
+
+  function loadEntries(folderName) {
+    if (!currentUser) return;
+    showView('entries');
+    currentFolderId = folderName;
+    entryList.innerHTML = `<p class="placeholder">${translations[document.documentElement.lang].loadingFolders}</p>`;
+    
+    if (entriesListener) entriesListener();
+    
+    entriesListener = db.collection('users').doc(currentUser.uid).collection('diaryEntries')
+        .where('folder', '==', folderName)
+        .where('status', '==', 'active')
+        .orderBy('timestamp', 'desc')
+        .onSnapshot(snapshot => {
+            if (snapshot.empty) {
+                renderEmptyEntryList(); return;
+            }
+            entryList.innerHTML = '';
+            snapshot.forEach(doc => {
+                const entryData = { id: doc.id, ...doc.data() };
+                const div = document.createElement('div');
+                div.className = 'item';
+                const title = entryData.title || translations[document.documentElement.lang].noTitle;
+                div.innerHTML = `
+                <input type="checkbox" class="item-checkbox" data-id="${entryData.id}">
+                <div class="item-content">
+                    <div class="item-title">${escapeHtml(title)}</div>
+                </div>
+                <div class="item-actions">
+                    <button class="action-btn edit-btn" title="Edit Note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/></svg></button>
+                    <button class="action-btn trash-btn" title="Trash Note"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg></button>
+                </div>`;
+                div.querySelector('.item-content').onclick = () => openEditor(entryData.id, entryData);
+                div.querySelector('.edit-btn').onclick = (e) => { e.stopPropagation(); openEditor(entryData.id, entryData); };
+                div.querySelector('.trash-btn').onclick = (e) => { e.stopPropagation(); moveEntryToTrash(entryData.id); };
+                entryList.appendChild(div);
+            });
+            updateActionButtonsVisibility();
+        }, e => {
+            console.error("Error loading entries:", e);
+            entryList.innerHTML = `<div class="empty-state-container"><p>${e.message}</p></div>`;
+        });
+  }
+
+  function makeInputsEditable(event) {
+    const lang = document.documentElement.lang;
+    [titleInput, contentInput].forEach(input => {
+        input.readOnly = false;
+        const placeholderKey = input.getAttribute('data-lang-key-placeholder');
+        if (placeholderKey && translations[lang][placeholderKey]) input.placeholder = translations[lang][placeholderKey];
+        input.removeEventListener('dblclick', makeInputsEditable);
+    });
+    event.currentTarget.focus();
+  }
+
+  function openEditor(id = null, data = null) {
+    showView('editor');
+    editingEntryId = id;
+    editorFolderName.textContent = currentFolderId;
+    titleInput.value = data?.title || '';
+    contentInput.value = data?.text || '';
+    const lang = document.documentElement.lang;
+    [titleInput, contentInput].forEach(input => {
+        input.readOnly = true;
+        input.placeholder = translations[lang].doubleClickToEdit;
+        input.removeEventListener('dblclick', makeInputsEditable);
+        input.addEventListener('dblclick', makeInputsEditable);
+    });
+    updateEditorButtons();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateEditorButtons() {
+    bottomSaveBtn.style.display = (titleInput.value.trim() || contentInput.value.trim()) ? 'flex' : 'none';
+  }
+
+  async function createEmptyFolder(folderName) {
+    if (!currentUser) return;
+    try {
+        await db.collection('users').doc(currentUser.uid).collection('diaryEntries').add({
+            folder: folderName, status: 'placeholder', timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+    } catch (e) {
+        console.error("Error creating empty folder:", e);
+        alert(translations[document.documentElement.lang].saveError + e.message);
+    }
+  }
+
+  async function handleFabClick() {
+      if(currentView === 'folders') {
+        const folderNameStr = prompt(translations[document.documentElement.lang].newFolderPrompt);
+        if (folderNameStr && folderNameStr.trim()) {
+            const folderName = folderNameStr.trim();
+            if (existingFolders.has(folderName)) {
+                alert(translations[document.documentElement.lang].folderExistsError); return;
+            }
+            await createEmptyFolder(folderName);
+            loadEntries(folderName); 
+        }
+      } else if (currentView === 'entries') {
+          openEditor();
+      }
+  }
+  
+  async function handleSave(andExit = false) {
+    if (!currentUser) return;
+    const title = titleInput.value.trim();
+    const text = contentInput.value.trim();
+    if (!title && !text) { 
+        if(andExit) handleCancel(); 
+        return; 
+    };
+    bottomSaveBtn.disabled = true;
+    try {
+      const dataToSave = { 
+          title, text, folder: currentFolderId, 
+          timestamp: firebase.firestore.FieldValue.serverTimestamp(), status: 'active'
+      };
+      const collectionRef = db.collection('users').doc(currentUser.uid).collection('diaryEntries');
+      if (editingEntryId) {
+        await collectionRef.doc(editingEntryId).set(dataToSave, { merge: true });
+      } else {
+        const newDoc = await collectionRef.add(dataToSave);
+        editingEntryId = newDoc.id;
+      }
+
+      if (andExit) {
+          loadEntries(currentFolderId); 
+      } else {
+          const originalText = bottomSaveBtn.textContent;
+          bottomSaveBtn.textContent = translations[document.documentElement.lang].saved;
+          setTimeout(() => {
+              bottomSaveBtn.textContent = originalText;
+              bottomSaveBtn.disabled = false;
+          }, 1500);
+      }
+    } catch (e) {
+      alert(translations[document.documentElement.lang].saveError + e.message);
+      bottomSaveBtn.disabled = false;
+    }
+  }
+
+  function handleCancel() {
+    if (currentFolderId) {
+        loadEntries(currentFolderId);
+    } else {
+        loadFolders();
+    }
+  }
+  
+  async function moveEntryToTrash(entryId) {
+    if (!currentUser) return;
+    const lang = document.documentElement.lang;
+    if (!entryId || !confirm(translations[lang].trashConfirm)) return;
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('diaryEntries').doc(entryId).update({
+          status: 'trashed', trashedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch(e) { alert(translations[lang].deleteError + e.message); }
+  }
+
+  async function deleteFolder(folderName) {
+    if (!currentUser) return;
+    const lang = document.documentElement.lang;
+    if (!confirm(translations[lang].deleteFolderConfirm)) return;
+    try {
+        const batch = db.batch();
+        const collectionRef = db.collection('users').doc(currentUser.uid).collection('diaryEntries');
+        const entriesToProcess = await collectionRef.where('folder', '==', folderName).get();
+        
+        entriesToProcess.forEach(doc => {
+            batch.update(doc.ref, {
+                status: 'trashed',
+                trashedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        });
+        await batch.commit();
+    } catch (e) { 
+        alert(translations[lang].deleteFolderError + e.message); 
+    }
+  }
+  
+  async function renameFolder(oldName) {
+    const lang = document.documentElement.lang;
+    const newNameRaw = prompt(translations[lang].renameFolderPrompt, oldName);
+    if (!newNameRaw) return; // User cancelled
+    
+    const newName = newNameRaw.trim();
+    if (!newName || newName === oldName) return; // No change or empty name
+
+    if (existingFolders.has(newName)) {
+        alert(translations[lang].folderExistsError);
+        return;
+    }
+
+    try {
+        const batch = db.batch();
+        const collectionRef = db.collection('users').doc(currentUser.uid).collection('diaryEntries');
+        const snapshot = await collectionRef.where('folder', '==', oldName).get();
+        
+        snapshot.forEach(doc => {
+            batch.update(doc.ref, { folder: newName });
+        });
+        
+        await batch.commit();
+        // The onSnapshot listener will automatically refresh the folder list.
+    } catch (e) {
+        console.error("Error renaming folder:", e);
+        alert(translations[lang].saveError + e.message);
+    }
+  }
+
+
+  async function loadTrash() {
+        if (!currentUser) return;
+        showView('trash');
+        trashList.innerHTML = `<p class="placeholder">${translations[document.documentElement.lang].loadingTrash}</p>`;
+        try {
+            const snapshot = await db.collection('users').doc(currentUser.uid).collection('diaryEntries')
+                .where('status', '==', 'trashed').orderBy('trashedAt', 'desc').get();
+            if (snapshot.empty) {
+                trashList.innerHTML = `<div class="empty-state-container"><p>${translations[document.documentElement.lang].noTrashedEntries}</p></div>`; return;
+            }
+            trashList.innerHTML = '';
+            snapshot.forEach(doc => {
+                const entryData = { id: doc.id, ...doc.data() };
+                const div = document.createElement('div');
+                div.className = 'item';
+                const title = entryData.title || translations[document.documentElement.lang].noTitle;
+                div.innerHTML = `<div class="item-content"><div class="item-title">${escapeHtml(title)}</div></div>
+                  <div class="item-actions trash-item-actions">
+                    <button class="restore-btn" title="${translations[document.documentElement.lang].restore}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466z"/></svg></button>
+                    <button class="perm-delete-btn" title="${translations[document.documentElement.lang].deletePermanently}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg></button>
+                  </div>`;
+                div.querySelector('.restore-btn').onclick = () => restoreEntry(doc.id);
+                div.querySelector('.perm-delete-btn').onclick = () => deletePermanently(doc.id);
+                trashList.appendChild(div);
+            });
+        } catch (e) { trashList.innerHTML = `<div class="empty-state-container"><p>${e.message}</p></div>`; }
+    }
+    async function restoreEntry(entryId) {
+        if (!confirm(translations[document.documentElement.lang].restoreConfirm)) return;
+        try {
+            await db.collection('users').doc(currentUser.uid).collection('diaryEntries').doc(entryId).update({ status: 'active', trashedAt: firebase.firestore.FieldValue.delete() });
+            loadTrash();
+        } catch (e) { alert(e.message); }
+    }
+    async function deletePermanently(entryId) {
+        if (!confirm(translations[document.documentElement.lang].deletePermanentConfirm)) return;
+        try {
+            await db.collection('users').doc(currentUser.uid).collection('diaryEntries').doc(entryId).delete();
+            loadTrash();
+        } catch (e) { alert(e.message); }
+    }
+  
+  async function globalSearch(query) {
+      const normalizedQuery = query.toLowerCase().trim();
+      // *** FIX: Only search if query is 2 or more characters long ***
+      if (normalizedQuery.length < 2) {
+          if(currentView === 'entries') loadFolders();
+          return;
+      }
+      if (entriesListener) { entriesListener(); entriesListener = null; }
+      showView('entries');
+      entryList.innerHTML = `<p class="placeholder">'${escapeHtml(query)}' খোঁজা হচ্ছে...</p>`;
+      
+      try {
+          const snapshot = await db.collection('users').doc(currentUser.uid).collection('diaryEntries').where('status', '==', 'active').get();
+          let searchResultsHTML = '';
+          snapshot.forEach(doc => {
+              const data = doc.data();
+              if ((data.title || '').toLowerCase().includes(normalizedQuery) || (data.text || '').toLowerCase().includes(normalizedQuery)) {
+                  searchResultsHTML += `<div class="item search-result-item" data-id="${doc.id}">
+                      <div class="item-content">
+                          <div class="item-title">${escapeHtml(data.title || translations[document.documentElement.lang].noTitle)}</div>
+                          <div class="item-date">in ${escapeHtml(data.folder)}</div>
+                      </div>
+                  </div>`;
+              }
+          });
+          entryList.innerHTML = searchResultsHTML || `<div class="empty-state-container"><p>কোনো ফলাফল পাওয়া যায়নি।</p></div>`;
+          document.querySelectorAll('.search-result-item').forEach(item => {
+              item.addEventListener('click', async () => {
+                  const docRef = db.collection('users').doc(currentUser.uid).collection('diaryEntries').doc(item.dataset.id);
+                  const docSnap = await docRef.get();
+                  if (docSnap.exists()) {
+                      const entryData = docSnap.data();
+                      currentFolderId = entryData.folder;
+                      openEditor(item.dataset.id, entryData);
+                  }
+              });
+          });
+      } catch (e) {
+          console.error("Search error:", e);
+          entryList.innerHTML = `<p class="placeholder">সার্চ করার সময় সমস্যা হয়েছে।</p>`;
+      }
+  }
+
+  // --- Other Functions (Auth, etc.) ---
+  function escapeHtml(unsafe) { return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+  function displayAuthError(error) { alert(error.message); }
+  function handleSignUp() { auth.createUserWithEmailAndPassword(emailInput.value, passwordInput.value).then(cred => cred.user.sendEmailVerification()).catch(displayAuthError); }
+  function handleSignIn() { auth.signInWithEmailAndPassword(emailInput.value, passwordInput.value).catch(displayAuthError); }
+  function signOut() { auth.signOut(); }
+  function handleForgotPassword() { const email = prompt('Enter your email:'); if (email) auth.sendPasswordResetEmail(email).catch(displayAuthError); }
+  function updateVerificationStatus() { if (!currentUser) return; currentUser.reload().then(() => { userEmail.textContent = currentUser.email; verificationStatus.textContent = currentUser.emailVerified ? 'Verified' : 'Not Verified'; verificationStatus.className = currentUser.emailVerified ? 'verified' : 'not-verified'; verifyEmailBtn.disabled = currentUser.emailVerified; }); }
+  function reauthenticate(password) { return currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, password)); }
+  function handleChangePassword() { const curPass = prompt('Current Password:'); if(!curPass) return; reauthenticate(curPass).then(() => { const newPass = prompt('New Password (min 6 chars):'); if (newPass && newPass.length >= 6) currentUser.updatePassword(newPass).then(() => alert('Success')).catch(displayAuthError); }).catch(displayAuthError); }
+  function handleChangeEmail() { const curPass = prompt('Current Password:'); if(!curPass) return; reauthenticate(curPass).then(() => { const newEmail = prompt('New Email:'); if(newEmail) currentUser.updateEmail(newEmail).then(() => { alert('Success, please verify new email.'); currentUser.sendEmailVerification(); }).catch(displayAuthError); }).catch(displayAuthError); }
+  async function handleFeedback() { const name = prompt('Name:'); if(!name) return; const msg = prompt('Message:'); if(!msg) return; try { await fetch(`https://api.telegram.org/bot7730037842:AAHq2HyO-86ehmxy124wyPc0RBEWdQmoQFY/sendMessage`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ chat_id: '8152695498', text: `Feedback from ${name} (${currentUser.email}):\n${msg}`})}); alert('Thanks!'); } catch(e) { alert('Error sending feedback.'); } }
+
+  function updateActionButtonsVisibility() {
+      const lang = document.documentElement.lang;
+      const isFolderView = currentView === 'folders';
+      const isEntryView = currentView === 'entries';
+      const isEditing = folderList.classList.contains('edit-mode') || entryList.classList.contains('edit-mode');
+
+      menuEditBtn.style.display = 'none';
+      menuDoneEditingBtn.style.display = 'none';
+      bulkDeleteBtn.style.display = 'none';
+
+      if (isFolderView || isEntryView) {
+          if (isEditing) {
+              menuDoneEditingBtn.style.display = 'block';
+              bulkDeleteBtn.style.display = 'block';
+          } else {
+              menuEditBtn.style.display = 'block';
+              menuEditBtn.textContent = isFolderView ? translations[lang].editFolders : translations[lang].editNotes;
+          }
+      }
+  }
+
+  async function bulkMoveToTrash() {
+      const listContainer = document.getElementById(currentView + 'List');
+      if (!listContainer) return;
+      const selectedCheckboxes = listContainer.querySelectorAll('.item-checkbox:checked');
+      if (selectedCheckboxes.length === 0) { alert("কোনো আইটেম নির্বাচন করা হয়নি।"); return; }
+      if (!confirm(`${selectedCheckboxes.length} টি আইটেম ট্র্যাশে পাঠাতে চান?`)) return;
+
+      const batch = db.batch();
+      const collectionRef = db.collection('users').doc(currentUser.uid).collection('diaryEntries');
+      try {
+          for (const checkbox of selectedCheckboxes) {
+              const id = checkbox.dataset.id;
+              if (currentView === 'folders') {
+                  const snapshot = await collectionRef.where('folder', '==', id).get();
+                  snapshot.forEach(doc => batch.update(doc.ref, { status: 'trashed', trashedAt: firebase.firestore.FieldValue.serverTimestamp() }));
+              } else {
+                  batch.update(collectionRef.doc(id), { status: 'trashed', trashedAt: firebase.firestore.FieldValue.serverTimestamp() });
+              }
+          }
+          await batch.commit();
+          alert("আইটেমগুলো সফলভাবে ট্র্যাশে পাঠানো হয়েছে।");
+          toggleFullMenu(false);
+      } catch (e) { console.error("Bulk delete error:", e); alert("ডিলেট করার সময় সমস্যা হয়েছে।"); }
+  }
+
+  async function exportData() {
+      if (!currentUser || !confirm("আপনি কি আপনার সব ডায়েরির ডেটা একটি JSON ফাইল হিসেবে ডাউনলোড করতে চান?")) return;
+      try {
+          const snapshot = await db.collection('users').doc(currentUser.uid).collection('diaryEntries').get();
+          const allEntries = snapshot.docs.map(doc => { const d = doc.data(); return { title: d.title||'', text:d.text||'', folder: d.folder, status: d.status, created: d.timestamp?d.timestamp.toDate().toISOString():null }; });
+          const blob = new Blob([JSON.stringify(allEntries, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'alpha_diary_backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(a.href);
+          toggleFullMenu(false);
+      } catch (error) { console.error("Export error:", error); alert("ডেটা ডাউনলোড করার সময় সমস্যা হয়েছে।"); }
+  }
+
+  // --- EVENT LISTENERS ---
+  function init() {
+    const splashShown = localStorage.getItem('alphaDiarySplashShown');
+    if (splashShown) {
+        splashScreen.style.display = 'none';
+    } else {
+        splashScreen.addEventListener('click', () => {
+            splashScreen.style.opacity = '0';
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                localStorage.setItem('alphaDiarySplashShown', 'true');
+            }, 500);
+        }, { once: true });
+    }
+    
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            currentUser = user;
+            loginContainer.style.display = 'none';
+            appContainer.style.display = 'flex';
+            bottomNav.style.display = 'flex'; 
+            updateVerificationStatus();
+            loadFolders();
+        } else {
+            currentUser = null;
+            if (foldersListener) { foldersListener(); foldersListener = null; }
+            if (entriesListener) { entriesListener(); entriesListener = null; }
+            loginContainer.style.display = 'block';
+            appContainer.style.display = 'none';
+            fullMenu.classList.remove('visible'); 
+            bottomNav.style.display = 'none'; 
+        }
+    });
+
+    signInBtn.addEventListener('click', handleSignIn);
+    signUpBtn.addEventListener('click', handleSignUp);
+    logoutBtn.addEventListener('click', signOut);
+    forgotPasswordLink.addEventListener('click', handleForgotPassword);
+    
+    verifyEmailBtn.addEventListener('click', () => currentUser.sendEmailVerification());
+    changePasswordBtn.addEventListener('click', handleChangePassword);
+    changeEmailBtn.addEventListener('click', handleChangeEmail);
+
+    fab.addEventListener('click', handleFabClick);
+    bottomBackBtn.addEventListener('click', () => handleSave(true));
+    bottomSaveBtn.addEventListener('click', () => handleSave(true));
+    
+    menuEditBtn.addEventListener('click', () => {
+        const listId = currentView === 'folders' ? 'folderList' : 'entryList';
+        document.getElementById(listId)?.classList.add('edit-mode');
+        toggleFullMenu(false);
+    });
+    menuDoneEditingBtn.addEventListener('click', () => {
+        const listId = currentView === 'folders' ? 'folderList' : 'entryList';
+        document.getElementById(listId)?.classList.remove('edit-mode');
+        toggleFullMenu(false);
+    });
+    
+    headerBackBtn.addEventListener('click', loadFolders);
+    searchBtn.addEventListener('click', () => { searchInput.classList.toggle('active'); if (searchInput.classList.contains('active')) searchInput.focus(); else { searchInput.value = ''; globalSearch(''); }});
+    searchInput.addEventListener('input', () => globalSearch(searchInput.value));
+
+    undoBtn.addEventListener('click', () => { contentInput.focus(); document.execCommand('undo', false, null); });
+    redoBtn.addEventListener('click', () => { contentInput.focus(); document.execCommand('redo', false, null); });
+
+    titleInput.addEventListener('input', updateEditorButtons);
+    contentInput.addEventListener('input', updateEditorButtons);
+    
+    homeBtn.addEventListener('click', loadFolders);
+    menuBtn.addEventListener('click', () => toggleFullMenu(true));
+    closeMenuBtn.addEventListener('click', () => toggleFullMenu(false));
+    trashBtn.addEventListener('click', () => { toggleFullMenu(false); loadTrash(); });
+    feedbackBtn.addEventListener('click', handleFeedback);
+    exportDataBtn.addEventListener('click', exportData);
+    bulkDeleteBtn.addEventListener('click', bulkMoveToTrash);
+    tutorialBtn.addEventListener('click', () => {
+        toggleFullMenu(false);
+        tutorialOverlay.style.display = 'flex';
+    });
+    closeTutorialBtn.addEventListener('click', () => {
+        tutorialOverlay.style.display = 'none';
+    });
+    
+    ['default', 'yellow', 'light-green', 'dark', 'forest', 'midnight', 'paper'].forEach(t => document.getElementById(`theme-${t}`).addEventListener('click', () => setTheme(t === 'default' ? '' : t)));
+    ['bn', 'en'].forEach(l => document.getElementById(`lang-${l}`).addEventListener('click', () => setLanguage(l)));
+
+    const savedLang = localStorage.getItem('alphaDiaryLang') || 'bn';
+    const savedTheme = localStorage.getItem('alphaDiaryTheme') || 'paper';
+    setTheme(savedTheme);
+    setLanguage(savedLang); 
+  }
+  
+  init();
+</script>
+
+</body>
+</html>
